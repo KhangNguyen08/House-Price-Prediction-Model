@@ -1,6 +1,6 @@
 # Housing Price Prediction 🏠
 
-Solution for the Kaggle [House Prices - Advanced Regression Techniques](https://www.kaggle.com/competitions/home-data-for-ml-course) competition, combining hand-tuned feature engineering, a data-driven target-encoding search, and a 5-model ensemble.
+Solution for the Kaggle [Housing Price Competition](https://www.kaggle.com/competitions/home-data-for-ml-course) competition, combining hand-tuned feature engineering, a data-driven target-encoding search, and a 5-model ensemble.
 
 ## 1. Data cleaning
 

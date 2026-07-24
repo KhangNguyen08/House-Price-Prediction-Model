@@ -2,13 +2,13 @@
 
 Solution for the Kaggle [Housing Price Competition](https://www.kaggle.com/competitions/home-data-for-ml-course) competition, combining hand-tuned feature engineering, a data-driven target-encoding search, and a 5-model ensemble.
 
-## 1. Data cleaning
+## 1. Data Cleaning
 
 - Fixed inconsistent category labels (e.g. `"Brk Cmn"` → `"BrkComm"` in `Exterior2nd`).
 - Missing values filled contextually: `"None"` for categorical features where NA means "not present" (pool, alley, garage, basement, etc.), `0` for the matching numeric features.
 - Ordinal quality/condition scales (`ExterQual`, `HeatingQC`, `BsmtExposure`, `GarageFinish`, ...) mapped to integers reflecting their real order, instead of being treated as unordered categories.
 
-## 2. Feature engineering — from ~70 candidates down to 16
+## 2. Feature Engineering — from ~70 Candidates down to 16
 
 The first version of this project pulled in close to **70 candidate engineered features**, inspired by feature-engineering ideas from other public notebooks (age-related features, area aggregations, quality interactions, ratios, etc.). Testing every subset of 70 features exhaustively (C(70,1) + C(70,2) + ... + C(70,70)) is computationally infeasible, so the selection was done in stages:
 
@@ -23,20 +23,20 @@ The first version of this project pulled in close to **70 candidate engineered f
 - `Neighborhood_MeanLotArea`, `NeighborhoodMedianGrLivArea`, `Neighborhood_Count` — neighborhood-level aggregates (mean lot size, median living area, number of houses in the neighborhood), computed on the training split only to avoid leakage.
 - `TotalSF` — total finished square footage (basement + 1st floor + 2nd floor).
 
-**4 additional features** (added later, after some earlier formulas were reconsidered):
+**4 Additional features** (added later, after some earlier formulas were reconsidered):
 - `OverallGrade` = `OverallQual × OverallCond`
 - `GarageGrade` = `GarageQual × GarageCond`
 - `IsNewHouse` = 1 if `YearBuilt == YrSold`
 - `BsmtFinRatio` = `(BsmtFinSF1 + BsmtFinSF2) / TotalBsmtSF`
 
-### What changed vs. the original reference ideas
+### What changed vs. the Original reference ideas
 
 A few formulas were revised from the version first adapted from the reference notebook:
 - Bathroom count and per-room ratio were kept, but the ratio's denominator is guarded against 0 (`TotRmsAbvGrd.replace(0, np.nan)`) instead of a naive `+1`, to avoid silently compressing the ratio for small houses.
 - Instead of separate age/age² features, effort was redirected into the amenity-flag group (`Has*` + `AmenityCount`) and neighborhood aggregates, which tested better in the grouped-search stage.
 - `BsmtFinRatio` uses both finished basement areas (`BsmtFinSF1 + BsmtFinSF2`) over total basement area, with a 0-safe denominator and a `0` fallback for houses with no basement, rather than only `BsmtFinSF1`.
 
-## 3. Categorical encoding strategy
+## 3. Categorical Encoding strategy
 
 Instead of a single blanket encoding (drop, or one-hot everything), categorical columns were split into three tiers:
 
@@ -48,7 +48,7 @@ Instead of a single blanket encoding (drop, or one-hot everything), categorical 
 
 The best-performing subset was **6 columns**: `Condition1, Condition2, HouseStyle, MSSubClass, Exterior1st, Exterior2nd` (RMSE ≈ 0.11335, the largest improvement over baseline across all tested sizes). `Neighborhood`, `Functional`, `SaleType`, and `RoofMatl` — despite being reasonable candidates — did not make the final cut and are label-encoded instead.
 
-## 4. Models & ensemble
+## 4. Models & Ensemble
 
 | Model | Library |
 |---|---|
@@ -60,7 +60,7 @@ The best-performing subset was **6 columns**: `Condition1, Condition2, HouseStyl
 
 Hyperparameters for all 5 models were tuned with **Optuna**. Final predictions are a **weighted average** of all 5 models' outputs, with weights chosen by trying several candidate weight sets (`weight_variations` in the notebook).
 
-## 5. Known limitation & next steps
+## 5. Limitation & Next steps
 
 The 5 models' predictions currently correlate around **95–98%** with each other, meaning the ensemble is not as diverse as it could be — most of the "ensemble gain" comes from averaging out noise rather than genuinely different perspectives on the data. Planned next step: train each model on a **different feature subset / independently engineered feature set** (rather than the same `final_X` for all 5), so the models make more decorrelated errors and the blended result improves further.
 
